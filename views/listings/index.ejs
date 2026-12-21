@@ -1,0 +1,23 @@
+<%- include('../partials/head') %>
+<body>
+    <%- include('../partials/nav') %>
+    <main>
+        <h1>Property Listings</h1>
+        <% if (listings.length === 0) { %>
+            <p>No properties have been listed yet.</p>
+        <% } else { %>
+            <div class="listings">
+                <% for (const listing of listings) { %>
+                    <article class="listing-card">
+                        <img src="<%= listing.image || '/images/property-placeholder.svg' %>" alt="Property at <%= listing.streetAddress %>">
+                        <h2><%= listing.streetAddress %></h2>
+                        <p><%= listing.city %> · <%= listing.size %> m²</p>
+                        <p class="price">BHD <%= listing.price %></p>
+                        <a class="button" href="/listings/<%= listing._id %>">View Listing</a>
+                    </article>
+                <% } %>
+            </div>
+        <% } %>
+    </main>
+</body>
+</html>
