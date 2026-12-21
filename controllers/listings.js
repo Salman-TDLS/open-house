@@ -10,19 +10,7 @@ function showNewForm(req, res) {
 }
 
 async function create(req, res) {
-    const listingData = {
-        streetAddress: req.body.streetAddress,
-        city: req.body.city,
-        price: req.body.price,
-        size: req.body.size,
-    }
-
-    const image = req.body.image
-    if (typeof image === 'string' && image.trim() !== '') {
-        listingData.image = image.trim()
-    }
-
-    await Listing.create(listingData)
+    await Listing.create(readListingForm(req.body))
     res.redirect('/listings')
 }
 
@@ -36,4 +24,51 @@ async function show(req, res) {
     res.render('listings/show.ejs', { listing })
 }
 
-module.exports = { index, showNewForm, create, show }
+async function edit(req, res) {
+    const listing = await Listing.findById(req.params.listingId)
+
+    if (!listing) {
+        return res.render('error.ejs', { message: 'Listing not found.' })
+    }
+
+    res.render('listings/edit.ejs', { listing })
+}
+
+async function update(req, res) {
+    const listingData = readListingForm(req.body)
+    listingData.image = listingData.image || '/images/property-placeholder.svg'
+
+    const listing = await Listing.findByIdAndUpdate(req.params.listingId, listingData, {
+        runValidators: true,
+    })
+
+    if (!listing) {
+        return res.render('error.ejs', { message: 'Listing not found.' })
+    }
+
+    res.redirect(`/listings/${listing._id}`)
+}
+
+async function deleteListing(req, res) {
+    const listing = await Listing.findByIdAndDelete(req.params.listingId)
+
+    if (!listing) {
+        return res.render('error.ejs', { message: 'Listing not found.' })
+    }
+
+    res.redirect('/listings')
+}
+
+function readListingForm(form) {
+    const image = typeof form.image === 'string' ? form.image.trim() : ''
+
+    return {
+        streetAddress: form.streetAddress,
+        city: form.city,
+        price: form.price,
+        size: form.size,
+        image: image || undefined,
+    }
+}
+
+module.exports = { index, showNewForm, create, show, edit, update, deleteListing }
