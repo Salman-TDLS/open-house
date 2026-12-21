@@ -2,8 +2,9 @@
     <div class="nav-links">
         <a href="/">Home</a>
         <a href="/listings">Listings</a>
-        <a href="/listings/new">Add Listing</a>
-        <% if (!user) { %>
+        <% if (user) { %>
+            <a href="/listings/new">Add Listing</a>
+        <% } else { %>
             <a href="/auth/signup">Sign Up</a>
             <a href="/auth/signin">Sign In</a>
         <% } %>
