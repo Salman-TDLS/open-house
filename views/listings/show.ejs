@@ -5,8 +5,14 @@
         <h1><%= listing.streetAddress %></h1>
         <img class="property-image" src="<%= listing.image || '/images/property-placeholder.svg' %>" alt="Property at <%= listing.streetAddress %>">
         <p><%= listing.city %> | <%= listing.size %> m²</p>
-        <p class="price">BHD <%= listing.price %></p>
-        <% if (user) { %>
+        <p class="price"><%= listing.price.toLocaleString('en-BH', { style: 'currency', currency: 'BHD' }) %></p>
+        <% if (listing.owner) { %>
+            <p>Listed by <%= listing.owner.username %></p>
+        <% } else { %>
+            <p>Owner not listed.</p>
+        <% } %>
+
+        <% if (user && listing.owner && listing.owner._id.equals(user._id)) { %>
             <div class="actions">
                 <a class="button" href="/listings/<%= listing._id %>/edit">Edit Listing</a>
                 <form action="/listings/<%= listing._id %>?_method=DELETE" method="POST">
@@ -14,6 +20,48 @@
                 </form>
             </div>
         <% } %>
+
+        <p>Favorites: <%= listing.favoritedByUsers.length %></p>
+        <% if (!user) { %>
+            <p><a href="/auth/signin">Sign in</a> to add this listing to your favorites.</p>
+        <% } else if (isFavorite) { %>
+            <form action="/listings/<%= listing._id %>/favorites?_method=DELETE" method="POST">
+                <button type="submit">Remove from Favorites</button>
+            </form>
+        <% } else { %>
+            <form action="/listings/<%= listing._id %>/favorites" method="POST">
+                <button type="submit">Add to Favorites</button>
+            </form>
+        <% } %>
+
+        <section>
+            <h2>Questions</h2>
+            <% if (listing.questions.length === 0) { %>
+                <p>No questions yet.</p>
+            <% } %>
+            <% listing.questions.forEach((question) => { %>
+                <article>
+                    <p><%= question.text %></p>
+                    <% if (question.author) { %>
+                        <p>Asked by <%= question.author.username %></p>
+                    <% } else { %>
+                        <p>Asked by a former user</p>
+                    <% } %>
+                </article>
+            <% }) %>
+
+            <% if (!listing.owner) { %>
+                <p>Questions can be posted once this listing has an owner.</p>
+            <% } else if (user) { %>
+                <form action="/listings/<%= listing._id %>/questions" method="POST">
+                    <label for="question">Ask a question</label>
+                    <textarea id="question" name="text" rows="3" required></textarea>
+                    <button type="submit">Post Question</button>
+                </form>
+            <% } else { %>
+                <p><a href="/auth/signin">Sign in</a> to ask a question.</p>
+            <% } %>
+        </section>
     </main>
 </body>
 </html>

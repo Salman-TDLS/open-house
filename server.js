@@ -14,6 +14,7 @@ const isSignedIn = require('./middleware/is-signed-in')
 const passUserToView = require('./middleware/pass-user-to-view')
 const authCtrl = require('./controllers/auth')
 const listingsCtrl = require('./controllers/listings')
+const questionsCtrl = require('./controllers/questions')
 
 
 // ---------- MONGODB CONNECTION ------------- //
@@ -56,6 +57,9 @@ app.get('/listings/:listingId/edit', isSignedIn, listingsCtrl.edit)
 app.post('/listings', isSignedIn, listingsCtrl.create)
 app.put('/listings/:listingId', isSignedIn, listingsCtrl.update)
 app.delete('/listings/:listingId', isSignedIn, listingsCtrl.deleteListing)
+app.post('/listings/:listingId/favorites', isSignedIn, listingsCtrl.favorite)
+app.delete('/listings/:listingId/favorites', isSignedIn, listingsCtrl.unfavorite)
+app.post('/listings/:listingId/questions', isSignedIn, questionsCtrl.create)
 app.get('/*splat', (req, res) => {
   res.status(404).render('error.ejs', { message: '404 Page Not Found' })
 })

@@ -3,7 +3,20 @@
 <body>
     <%- include('./partials/nav') %>
 
-    <h1><%= user.username %>'s Dashboard</h1>
-    <p>Only signed-in users can see this page.</p>
+    <main>
+        <h1><%= user.username %>'s Dashboard</h1>
+        <h2>Favorite Listings</h2>
+        <% if (favoriteListings.length === 0) { %>
+            <p>You haven't favorited any listings yet.</p>
+        <% } else { %>
+            <ul>
+                <% for (const listing of favoriteListings) { %>
+                    <li>
+                        <a href="/listings/<%= listing._id %>"><%= listing.streetAddress %>, <%= listing.city %></a>
+                    </li>
+                <% } %>
+            </ul>
+        <% } %>
+    </main>
 </body>
 </html>
